@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-wa-dark: #075e54;
+  --color-wa: #128c7e;
+  --color-wa-light: #25d366;
+  --color-wa-bubble: #dcf8c6;
+  --color-wa-bg: #ece5dd;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  background: #d1d7db;
+  color: #111b21;
+}
+
+.doc h1 { font-size: 1.35rem; font-weight: 700; margin: 0 0 .6rem; }
+.doc h2 { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .4rem; }
+.doc h3 { font-weight: 600; margin: .8rem 0 .3rem; }
+.doc p { margin: .35rem 0; }
+.doc ol { list-style: decimal; padding-left: 1.4rem; }
+.doc ul { list-style: disc; padding-left: 1.4rem; }
+.doc li { margin: .3rem 0; }
+.doc table { border-collapse: collapse; margin: .5rem 0; }
+.doc td, .doc th { border: 1px solid #999; padding: .2rem .5rem; }
+
+@media print {
+  body * { visibility: hidden; }
+  #print, #print * { visibility: visible; }
+  #print { position: absolute; inset: 0; padding: 1.5cm; background: white; }
 }
