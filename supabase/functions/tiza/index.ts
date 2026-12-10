@@ -1,5 +1,5 @@
 // Tiza: genera o modifica material docente a partir de un pedido hablado.
-import Anthropic from "npm:@anthropic-ai/sdk";
+import { GoogleGenAI } from "npm:@google/genai";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -40,20 +40,18 @@ Deno.serve(async (req) => {
       ? `Documento actual (título: ${document.title}):\n\n${document.content}`
       : "No hay documento actual.";
 
-    const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
-    const res = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema } },
-      system: SYSTEM,
-      messages: [{ role: "user", content: `${current}\n\nPedido de la docente: ${instruction}` }],
-    } as any);
-
-    if (res.stop_reason === "refusal") throw new Error("No pude con ese pedido, probá decirlo de otra forma.");
-    const text = res.content.find((b: any) => b.type === "text") as any;
-    const out = JSON.parse(text.text);
+    const ai = new GoogleGenAI({ apiKey: Deno.env.get("GEMINI_API_KEY") });
+    const res = await ai.models.generateContent({
+      model: Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest",
+      contents: `${current}\n\nPedido de la docente: ${instruction}`,
+      config: {
+        systemInstruction: SYSTEM,
+        responseMimeType: "application/json",
+        responseJsonSchema: schema,
+      },
+    });
+    const out = JSON.parse(res.text ?? "{}");
+    if (!out.content) throw new Error("No pude con ese pedido, probá decirlo de otra forma.");
     return new Response(JSON.stringify(out), { headers: { ...cors, "Content-Type": "application/json" } });
   } catch (e) {
     return new Response(JSON.stringify({ error: String((e as Error).message ?? e) }), {
